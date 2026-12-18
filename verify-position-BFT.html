@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verify Your Position | ZIG Finance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --navy: #1D1A37; --navy-2: #2B2848; --grey: #6B6A75; --line: #E4E3EA; --soft: #F8F7FC;
+          --accent: linear-gradient(90deg, #E37E50, #AA8EB8); --card: #FFFFFF; --sh: 0 12px 36px -18px rgba(29,26,55,.18); }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--soft); color: var(--navy); min-height: 100vh; display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; gap: .75rem; padding: 1.1rem 1.25rem; border-bottom: 1px solid rgba(29,26,55,.08); }
+  .brand { width: 40px; height: 40px; border-radius: 10px; }
+  .name { font-weight: 600; font-size: 1.05rem; }
+  main { flex: 1; display: flex; justify-content: center; padding: 2.5rem 1.25rem; }
+  .card { width: 100%; max-width: 440px; background: var(--card); border-radius: 22px; padding: 2rem 1.75rem; box-shadow: var(--sh); animation: rise .6s cubic-bezier(.2,.7,.2,1) both; }
+  h1 { font-size: 1.6rem; font-weight: 600; margin: 0 0 .4rem; }
+  .sub { color: var(--grey); margin: 0 0 1.5rem; font-size: .95rem; line-height: 1.55; }
+  label { display: block; color: var(--grey); font-size: .9rem; margin-bottom: .5rem; }
+  .field { background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: .85rem 1rem; transition: border-color .25s, box-shadow .25s; }
+  .field:focus-within { border-color: #AA8EB8; box-shadow: 0 0 0 3px rgba(170,142,184,.18); }
+  .field input { width: 100%; border: 0; background: transparent; font: inherit; font-size: .95rem; color: var(--navy); outline: none; }
+  .field input::placeholder { color: #C6C5CA; }
+  .btn { width: 100%; margin-top: 1.25rem; padding: 1rem; border: 0; border-radius: 14px; background: var(--accent); color: #FFFFFF; font: inherit; font-weight: 700; cursor: pointer; transition: transform .15s, box-shadow .25s, opacity .25s; }
+  .btn:hover { box-shadow: 0 10px 24px -12px rgba(227,126,80,.6); }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .msg { min-height: 1.4em; margin-top: .9rem; font-size: .9rem; color: var(--grey); text-align: center; }
+  .msg.error { color: #B0604F; }
+  .result { margin-top: 1.5rem; border-top: 1px solid var(--line); padding-top: .5rem; animation: rise .5s ease both; }
+  .result[hidden] { display: none; }
+  .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding: .9rem 0; border-bottom: 1px solid #EEEDF3; color: var(--grey); font-size: .92rem; }
+  .row:last-child { border-bottom: 0; }
+  .row strong { color: var(--navy); font-weight: 600; text-align: right; word-break: break-all; }
+  .row strong.good { background: var(--accent); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; }
+  .hash-note { margin: .75rem 0 0; font-size: .8rem; line-height: 1.6; color: var(--grey); text-align: left; }
+  footer { text-align: center; padding: 1.5rem; font-size: .85rem; color: var(--grey); }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @media (prefers-color-scheme: dark) {
+    :root { --card: #1A1830; --soft: #0F0E1C; --line: #2E2B4A; --navy: #F3F2FA; --grey: #A9A7BD; --sh: 0 12px 36px -18px rgba(0,0,0,.6); }
+    body { background: #0F0E1C; color: #F3F2FA; }
+    .top { border-bottom-color: rgba(243,242,250,.08); }
+    .field { background: #14132A; }
+    .field input { color: #F3F2FA; }
+    .row { border-bottom-color: #2E2B4A; }
+    .msg.error { color: #E9946F; }
+  }
+  @media (prefers-reduced-motion: reduce) { .card, .result { animation: none; } .btn, .field { transition: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <img class="brand" src="data:image/png;base64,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" alt="ZIG Finance">
+  <span class="name">ZIG Finance</span>
+</header>
+
+<main>
+  <section class="card" aria-labelledby="title">
+    <h1 id="title">Verify your position</h1>
+    <p class="sub">Paste the transaction hash from your ZIG stake. We check it directly on the blockchain.</p>
+
+    <label for="hash">Transaction hash</label>
+    <div class="field"><input id="hash" placeholder="0x..." autocomplete="off" spellcheck="false"></div>
+    <p class="hash-note">Make sure the transaction hash is correct before you submit. Invalid submissions may result in an automatic restriction on your account.</p>
+
+    <button class="btn" id="verify" type="button">Verify position</button>
+    <div class="msg" id="msg" aria-live="polite"></div>
+
+    <div class="result" id="result" hidden>
+      <div class="row"><span>Status</span><strong id="rStatus"></strong></div>
+      <div class="row"><span>Network</span><strong id="rChain"></strong></div>
+      <div class="row"><span>Amount</span><strong id="rAmount"></strong></div>
+      <div class="row"><span>Sent from</span><strong class="mono" id="rSender"></strong></div>
+      <div class="row"><span>Deposit address</span><strong class="mono" id="rDeposit"></strong></div>
+      <div class="row"><span>Confirmed on</span><strong id="rTime"></strong></div>
+    </div>
+  </section>
+</main>
+
+<footer>&copy; 2026 ZIG Finance. All rights reserved.</footer>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const TOKEN = '0x8C907e0a72C3d55627E853f4ec6a96b0C8771145';
+  const DEPOSIT_ADDRESS = '0xD4F75868e26Ae6eaF61Ca85689B0bFA397Ae87d8';
+  const DECIMALS = 18;             // confirm ZIG's decimals on its contract page
+  const CONFIRMATIONS = 3;
+  const TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+  const NETWORKS = [
+    { chain: 'Ethereum', url: 'https://eth.llamarpc.com' },
+    { chain: 'BNB Smart Chain', url: 'https://bsc-dataseed.bnbchain.org' },
+  ];
+  const HASH = /^0x[a-fA-F0-9]{64}$/;
+
+  async function rpc(url, method, params) {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+    const data = await r.json();
+    if (data.error) throw new Error(data.error.message || 'RPC error');
+    return data.result;
+  }
+  // Returns null if the transaction is not on this network
+  async function checkOn(net, hash) {
+    const receipt = await rpc(net.url, 'eth_getTransactionReceipt', [hash]);
+    if (!receipt) return null;
+    if (receipt.status !== '0x1') throw new Error('This transaction failed on the blockchain.');
+    const head = parseInt(await rpc(net.url, 'eth_blockNumber', []), 16);
+    const confirmations = head - parseInt(receipt.blockNumber, 16) + 1;
+    if (confirmations < CONFIRMATIONS) throw new Error('Waiting for confirmations (' + confirmations + '/' + CONFIRMATIONS + '). Try again shortly.');
+    const block = await rpc(net.url, 'eth_getBlockByNumber', [receipt.blockNumber, false]);
+    let sender = null, total = 0n;
+    for (const log of receipt.logs) {
+      if (log.address.toLowerCase() !== TOKEN.toLowerCase()) continue;
+      if (log.topics.length < 3 || log.topics[0] !== TRANSFER_TOPIC) continue;
+      if (('0x' + log.topics[2].slice(-40)).toLowerCase() !== DEPOSIT_ADDRESS.toLowerCase()) continue;
+      sender = '0x' + log.topics[1].slice(-40);
+      total += BigInt(log.data);
+    }
+    if (!sender || total === 0n) throw new Error('No ZIG transfer to the deposit address was found in this transaction.');
+    return {
+      chain: net.chain, sender,
+      amount: Number(total) / 10 ** DECIMALS,
+      time: new Date(parseInt(block.timestamp, 16) * 1000),
+    };
+  }
+
+  function show(hash, found) {
+    const fmt = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 });
+    $('rStatus').textContent = 'Verified';
+    $('rStatus').className = 'good';
+    $('rChain').textContent = found.chain;
+    $('rAmount').textContent = fmt(found.amount) + ' ZIG';
+    $('rSender').textContent = found.sender;
+    $('rDeposit').textContent = DEPOSIT_ADDRESS;
+    $('rTime').textContent = found.time.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+    $('result').hidden = false;
+  }
+
+  $('verify').addEventListener('click', async () => {
+    const hash = $('hash').value.trim().toLowerCase();
+    const msg = $('msg');
+    msg.className = 'msg';
+    $('result').hidden = true;
+    if (!HASH.test(hash)) {
+      msg.className = 'msg error';
+      msg.textContent = 'Enter a valid transaction hash: 0x followed by 64 hex characters.';
+      return;
+    }
+    msg.textContent = 'Checking the blockchain...';
+    $('verify').disabled = true;
+    try {
+      let found = null;
+      for (const net of NETWORKS) {
+        found = await checkOn(net, hash);
+        if (found) break;
+      }
+      if (!found) {
+        msg.className = 'msg error';
+        msg.textContent = 'Transaction not found on Ethereum or BNB Smart Chain yet.';
+        return;
+      }
+      msg.textContent = '';
+      show(hash, found);
+    } catch (e) {
+      msg.className = 'msg error';
+      msg.textContent = e.message || 'Could not check this transaction. Try again shortly.';
+    } finally {
+      $('verify').disabled = false;
+    }
+  });
+  $('hash').addEventListener('keydown', e => { if (e.key === 'Enter') $('verify').click(); });
+})();
+</script>
+</body>
+</html>
